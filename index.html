@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Satz-Puzzle | 中文句子组装游戏</title>
+  <style>
+    :root {
+      --primary: #1e3a5f;
+      --primary-light: #2b5282;
+      --accent: #e07a5f;
+      --accent-hover: #c96449;
+      --success: #2a9d8f;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --tile-bg: #eff6ff;
+      --tile-border: #93c5fd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: "Times New Roman", Times, serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 14px 40px;
+    }
+
+    .zh {
+      font-family: "KaiTi", "STKaiti", "BiauKai", "DFKai-SB", serif;
+    }
+
+    .py {
+      font-family: "Comic Sans MS", "Chalkboard SE", cursive, sans-serif;
+    }
+
+    .de {
+      font-family: "Times New Roman", Times, serif;
+    }
+
+    header {
+      text-align: center;
+      max-width: 780px;
+      width: 100%;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-size: 1.9rem;
+      color: var(--primary);
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    header p {
+      font-size: 1.05rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .top-bar {
+      max-width: 780px;
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .stats {
+      display: flex;
+      gap: 18px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .toggle-btn {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    .toggle-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .game-card {
+      max-width: 780px;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 20px;
+      box-shadow: 0 6px 20px rgba(30, 58, 95, 0.08);
+    }
+
+    .prompt-box {
+      background: #f8fafc;
+      border-left: 5px solid var(--primary);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .prompt-label {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .prompt-de {
+      font-size: 1.35rem;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: bold;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .answer-zone {
+      min-height: 92px;
+      border: 2px dashed #94a3b8;
+      border-radius: 12px;
+      background: #fafcff;
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 20px;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .answer-zone.correct {
+      border: 2px solid var(--success);
+      background: #f0fdf9;
+    }
+
+    .answer-zone.wrong {
+      border: 2px solid #e63946;
+      background: #fff5f5;
+    }
+
+    .placeholder-text {
+      color: #94a3b8;
+      font-style: italic;
+      font-size: 1rem;
+      width: 100%;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .word-bank {
+      min-height: 96px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      padding: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .tile {
+      background: var(--tile-bg);
+      border: 2px solid var(--tile-border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 64px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+      user-select: none;
+    }
+
+    .tile:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(30, 58, 95, 0.15);
+      background: #dbeafe;
+    }
+
+    .tile:active {
+      transform: translateY(0);
+    }
+
+    .tile .zh {
+      font-size: 1.55rem;
+      font-weight: bold;
+      color: #0f172a;
+      line-height: 1.2;
+    }
+
+    .tile .py {
+      font-size: 0.92rem;
+      color: #1d4ed8;
+      margin-top: 2px;
+      line-height: 1.1;
+    }
+
+    .tile.in-answer {
+      background: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .hide-pinyin .tile .py {
+      display: none;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    button.action-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 20px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+      font-family: "Times New Roman", Times, serif;
+    }
+
+    button.action-btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-check {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-check:hover {
+      background: #228276;
+    }
+
+    .btn-clear {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-clear:hover {
+      background: #cbd5e1;
+    }
+
+    .btn-hint {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d !important;
+    }
+
+    .btn-hint:hover {
+      background: #fde68a;
+    }
+
+    .btn-next {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-next:hover {
+      background: var(--accent-hover);
+    }
+
+    .feedback {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      display: none;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.ok {
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #14532d;
+    }
+
+    .feedback.err {
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #7f1d1d;
+    }
+
+    .feedback .zh-res {
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin-top: 4px;
+    }
+
+    .feedback .py-res {
+      font-size: 1.05rem;
+      color: #1e40af;
+    }
+
+    .speak-btn {
+      margin-top: 8px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .speak-btn:hover {
+      background: var(--primary-light);
+    }
+
+    @media (max-width: 540px) {
+      header h1 { font-size: 1.5rem; }
+      .prompt-de { font-size: 1.15rem; }
+      .tile .zh { font-size: 1.35rem; }
+      .tile { padding: 7px 10px; min-width: 54px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1><span class="zh">句子组装游戏</span> · <span class="de">Satz-Puzzle</span></h1>
+    <p class="de">Bringe die chinesischen Wörter in die richtige Reihenfolge! Klicke auf die Kärtchen, um den Satz zu bauen.</p>
+  </header>
+
+  <div class="top-bar">
+    <div class="stats">
+      <span>Runde: <span id="round-num">1</span></span>
+      <span>Punkte: <span id="score-num">0</span></span>
+    </div>
+    <div class="toggles">
+      <button class="toggle-btn active" id="toggle-pinyin" onclick="togglePinyin()">Pīnyīn: AN</button>
+      <button class="toggle-btn active" id="toggle-audio" onclick="toggleAudio()">Ton: AN</button>
+    </div>
+  </div>
+
+  <div class="game-card" id="game-card">
+    <div class="prompt-box">
+      <div class="prompt-label">Übersetze diesen Satz ins Chinesische (Klicke die Wörter an):</div>
+      <div class="prompt-de" id="prompt-de">...</div>
+    </div>
+
+    <div class="section-title">
+      <span>Dein Satz (Deine Antwort):</span>
+      <span style="font-size: 0.88rem; font-weight: normal;">Klicke auf ein Wort oben, um es zurückzulegen</span>
+    </div>
+    <div class="answer-zone" id="answer-zone">
+      <div class="placeholder-text" id="placeholder">Klicke unten auf die Wortkärtchen...</div>
+    </div>
+
+    <div class="section-title">
+      <span>Wortbausteine (Gemischt):</span>
+    </div>
+    <div class="word-bank" id="word-bank"></div>
+
+    <div class="controls">
+      <button class="action-btn btn-check" onclick="checkAnswer()">✓ Prüfen</button>
+      <button class="action-btn btn-hint" onclick="giveHint()">💡 Tipp (1. Wort)</button>
+      <button class="action-btn btn-clear" onclick="resetCurrent()">↺ Zurücksetzen</button>
+      <button class="action-btn btn-next" onclick="nextSentence()">Nächster Satz ➔</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <script>
+    // 詞庫擴充：加入包含「吗」、「呢」以及年紀等問句
+    const sentences = [
+      {
+        de: "Liebst du Mama? / Liebst du Mama und Papa?",
+        words: [
+          { zh: "你", py: "nǐ" },
+          { zh: "爱", py: "ài" },
+          { zh: "妈妈", py: "māma" },
+          { zh: "吗", py: "ma" }
+        ]
+      },
+      {
+        de: "Ist sie deine Lehrerin?",
+        words: [
+          { zh: "她", py: "tā" },
+          { zh: "是", py: "shì" },
+          { zh: "你", py: "nǐ" },
+          { zh: "的", py: "de" },
+          { zh: "老师", py: "lǎoshī" },
+          { zh: "吗", py: "ma" }
+        ]
+      },
+      {
+        de: "Ist er dein Mitschüler?",
+        words: [
+          { zh: "他", py: "tā" },
+          { zh: "是", py: "shì" },
+          { zh: "你", py: "nǐ" },
+          { zh: "的", py: "de" },
+          { zh: "同学", py: "tóngxué" },
+          { zh: "吗", py: "ma" }
+        ]
+      },
+      {
+        de: "Hörst du gerne Musik? / Liebst du Musikhören?",
+        words: [
+          { zh: "你", py: "nǐ" },
+          { zh: "爱", py: "ài" },
+          { zh: "听音乐", py: "tīng yīnyuè" },
+          { zh: "吗", py: "ma" }
+        ]
+      },
+      {
+        de: "Schwimmst du gerne?",
+        words: [
+          { zh: "你", py: "nǐ" },
+          { zh: "爱", py: "ài" },
+          { zh: "游泳", py: "yóuyǒng" },
+          { zh: "吗", py: "ma" }
+        ]
+      },
+      {
+        de: "Wie alt bist du?",
+        words: [
+          { zh: "你", py: "nǐ" },
+          { zh: "几", py: "jǐ" },
+          { zh: "岁", py: "suì" }
+        ]
+      },
+      {
+        de: "Und du? / Und er?",
+        words: [
+          { zh: "你", py: "nǐ" },
+          { zh: "呢", py: "ne" }
+        ]
+      },
+      {
+        de: "Ist das dein Freund / deine Freundin?",
+        words: [
+          { zh: "这", py: "zhè" },
+          { zh: "是", py: "shì" },
+          { zh: "你", py: "nǐ" },
+          { zh: "的", py: "de" },
+          { zh: "朋友", py: "péngyǒu" },
+          { zh: "吗", py: "ma" }
+        ]
+      },
+      {
+        de: "Ich liebe Mama und Papa.",
+        words: [
+          { zh: "我", py: "wǒ" },
+          { zh: "爱", py: "ài" },
+          { zh: "妈妈", py: "māma" }
+        ]
+      },
+      {
+        de: "Mein älterer Bruder heißt Lukas.",
+        words: [
+          { zh: "我", py: "wǒ" },
+          { zh: "的", py: "de" },
+          { zh: "哥哥", py: "gēge" },
+          { zh: "叫", py: "jiào" },
+          { zh: "Lukas", py: "Lukas", isName: true }
+        ]
+      },
+      {
+        de: "Sie ist meine Lehrerin.",
+        words: [
+          { zh: "她", py: "tā" },
+          { zh: "是", py: "shì" },
+          { zh: "我", py: "wǒ" },
+          { zh: "的", py: "de" },
+          { zh: "老师", py: "lǎoshī" }
+        ]
+      },
+      {
+        de: "Er ist nicht mein Mitschüler.",
+        words: [
+          { zh: "他", py: "tā" },
+          { zh: "不", py: "bù" },
+          { zh: "是", py: "shì" },
+          { zh: "我", py: "wǒ" },
+          { zh: "的", py: "de" },
+          { zh: "同学", py: "tóngxué" }
+        ]
+      },
+      {
+        de: "Meine jüngere Schwester hat Angst vor Hunden.",
+        words: [
+          { zh: "我", py: "wǒ" },
+          { zh: "的", py: "de" },
+          { zh: "妹妹", py: "mèimei" },
+          { zh: "怕", py: "pà" },
+          { zh: "狗", py: "gǒu" }
+        ]
+      },
+      {
+        de: "Opa (Vaters Vater) liest gerne Bücher.",
+        words: [
+          { zh: "爷爷", py: "yéye" },
+          { zh: "爱", py: "ài" },
+          { zh: "看书", py: "kàn shū" }
+        ]
+      },
+      {
+        de: "Oma (Vaters Mutter) spielt gerne Klavier.",
+        words: [
+          { zh: "奶奶", py: "nǎinai" },
+          { zh: "爱", py: "ài" },
+          { zh: "弹钢琴", py: "tán gāngqín" }
+        ]
+      },
+      {
+        de: "Mein jüngerer Bruder spielt nicht gerne Fußball.",
+        words: [
+          { zh: "我", py: "wǒ" },
+          { zh: "的", py: "de" },
+          { zh: "弟弟", py: "dìdi" },
+          { zh: "不", py: "bù" },
+          { zh: "爱", py: "ài" },
+          { zh: "踢足球", py: "tī zúqiú" }
+        ]
+      },
+      {
+        de: "Meine ältere Schwester reitet gerne.",
+        words: [
+          { zh: "我", py: "wǒ" },
+          { zh: "的", py: "de" },
+          { zh: "姐姐", py: "jiějie" },
+          { zh: "爱", py: "ài" },
+          { zh: "骑马", py: "qí mǎ" }
+        ]
+      },
+      {
+        de: "Mia ist meine Freundin.",
+        words: [
+          { zh: "Mia", py: "Mia", isName: true },
+          { zh: "是", py: "shì" },
+          { zh: "我", py: "wǒ" },
+          { zh: "的", py: "de" },
+          { zh: "朋友", py: "péngyǒu" }
+        ]
+      },
+      {
+        de: "Du bist mein Schüler / meine Schülerin.",
+        words: [
+          { zh: "你", py: "nǐ" },
+          { zh: "是", py: "shì" },
+          { zh: "我", py: "wǒ" },
+          { zh: "的", py: "de" },
+          { zh: "学生", py: "xuéshēng" }
+        ]
+      },
+      {
+        de: "Leon spielt gerne Basketball.",
+        words: [
+          { zh: "Leon", py: "Leon", isName: true },
+          { zh: "爱", py: "ài" },
+          { zh: "打篮球", py: "dǎ lánqiú" }
+        ]
+      },
+      {
+        de: "Mein Freund heißt Tim.",
+        words: [
+          { zh: "我", py: "wǒ" },
+          { zh: "的", py: "de" },
+          { zh: "朋友", py: "péngyǒu" },
+          { zh: "叫", py: "jiào" },
+          { zh: "Tim", py: "Tim", isName: true }
+        ]
+      }
+    ];
+
+    let deck = [];
+    let currentIndex = 0;
+    let round = 1;
+    let score = 0;
+    let solvedThisRound = false;
+    let showPinyin = true;
+    let audioEnabled = true;
+
+    let bankTokens = [];
+    let answerTokens = [];
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function speakChinese(text) {
+      if (!audioEnabled || !("speechSynthesis" in window)) return;
+      const cleanText = text.includes("/") ? text.split("/")[0].trim() : text;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(cleanText);
+      utter.lang = "zh-CN";
+      utter.rate = 0.85;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function initDeck() {
+      deck = shuffle(sentences);
+      currentIndex = 0;
+    }
+
+    function loadSentence() {
+      if (currentIndex >= deck.length) {
+        initDeck();
+      }
+      const item = deck[currentIndex];
+      document.getElementById("prompt-de").textContent = item.de;
+      document.getElementById("round-num").textContent = round;
+
+      solvedThisRound = false;
+      answerTokens = [];
+
+      const original = item.words.map((w, idx) => ({ ...w, uid: idx }));
+      let shuffled = shuffle(original);
+      let tries = 0;
+      while (
+        shuffled.length > 1 &&
+        shuffled.every((w, i) => w.zh === original[i].zh) &&
+        tries < 10
+      ) {
+        shuffled = shuffle(original);
+        tries++;
+      }
+      bankTokens = shuffled;
+
+      const az = document.getElementById("answer-zone");
+      az.classList.remove("correct", "wrong");
+
+      const fb = document.getElementById("feedback");
+      fb.className = "feedback";
+      fb.innerHTML = "";
+
+      renderTokens();
+    }
+
+    function createTileElement(token, inAnswer) {
+      const div = document.createElement("div");
+      div.className = "tile" + (inAnswer ? " in-answer" : "");
+
+      const zhSpan = document.createElement("span");
+      zhSpan.className = token.isName ? "de" : "zh";
+      zhSpan.textContent = token.zh;
+
+      const pySpan = document.createElement("span");
+      pySpan.className = "py";
+      pySpan.textContent = token.isName ? "(Name)" : token.py;
+
+      div.appendChild(zhSpan);
+      div.appendChild(pySpan);
+
+      div.onclick = () => {
+        speakChinese(token.zh);
+        if (inAnswer) {
+          answerTokens = answerTokens.filter((t) => t.uid !== token.uid);
+          bankTokens.push(token);
+        } else {
+          bankTokens = bankTokens.filter((t) => t.uid !== token.uid);
+          answerTokens.push(token);
+        }
+        document.getElementById("answer-zone").classList.remove("correct", "wrong");
+        document.getElementById("feedback").className = "feedback";
+        renderTokens();
+      };
+
+      return div;
+    }
+
+    function renderTokens() {
+      const az = document.getElementById("answer-zone");
+      const wb = document.getElementById("word-bank");
+
+      az.innerHTML = "";
+      wb.innerHTML = "";
+
+      if (answerTokens.length === 0) {
+        const ph = document.createElement("div");
+        ph.className = "placeholder-text";
+        ph.textContent = "Klicke unten auf die Wortkärtchen...";
+        az.appendChild(ph);
+      } else {
+        answerTokens.forEach((t) => az.appendChild(createTileElement(t, true)));
+      }
+
+      bankTokens.forEach((t) => wb.appendChild(createTileElement(t, false)));
+    }
+
+    function checkAnswer() {
+      const item = deck[currentIndex];
+      const az = document.getElementById("answer-zone");
+      const fb = document.getElementById("feedback");
+
+      if (answerTokens.length === 0) {
+        fb.className = "feedback show err";
+        fb.innerHTML = "Bitte wähle zuerst Wörter aus! (請先點選詞語組裝句子)";
+        return;
+      }
+
+      const userStr = answerTokens.map((t) => t.zh).join("");
+      const targetStr = item.words.map((t) => t.zh).join("");
+      // 對於問句結尾加上問號
+      const endsWithQuestion = item.de.includes("?") || item.words.some(w => w.zh === "吗" || w.zh === "几");
+      const punct = endsWithQuestion ? "？" : "。";
+      const fullZh = item.words.map((t) => t.zh).join(" ") + punct;
+      const fullPy = item.words.map((t) => t.py).join(" ") + (endsWithQuestion ? "?" : ".");
+
+      if (userStr === targetStr) {
+        az.classList.remove("wrong");
+        az.classList.add("correct");
+        if (!solvedThisRound) {
+          score += 10;
+          document.getElementById("score-num").textContent = score;
+          solvedThisRound = true;
+        }
+        fb.className = "feedback show ok";
+        fb.innerHTML = `
+          <div><strong>🎉 Richtig! Super gemacht!</strong></div>
+          <div class="zh-res zh">${fullZh}</div>
+          <div class="py-res py">${fullPy}</div>
+          <div class="de" style="margin-top:2px;">${item.de}</div>
+          <button class="speak-btn" onclick="speakFullSentence()">🔊 Ganzen Satz anhören</button>
+        `;
+        speakFullSentence();
+      } else {
+        az.classList.remove("correct");
+        az.classList.add("wrong");
+        fb.className = "feedback show err";
+        fb.innerHTML = `
+          <div><strong>Noch nicht ganz richtig – versuch es noch einmal!</strong></div>
+          <div style="font-size:0.95rem; margin-top:4px;">Tipp: Bei Fragen steht oft „吗 (ma)“ am Ende.</div>
+        `;
+      }
+    }
+
+    function speakFullSentence() {
+      const item = deck[currentIndex];
+      const text = item.words
+        .map((w) => (w.zh.includes("/") ? w.zh.split("/")[0].trim() : w.zh))
+        .join("");
+      speakChinese(text);
+    }
+
+    function giveHint() {
+      const item = deck[currentIndex];
+      let targetIdx = 0;
+      while (
+        targetIdx < item.words.length &&
+        answerTokens[targetIdx] &&
+        answerTokens[targetIdx].zh === item.words[targetIdx].zh
+      ) {
+        targetIdx++;
+      }
+
+      if (targetIdx >= item.words.length) return;
+
+      const neededWord = item.words[targetIdx];
+
+      let foundInAnswerIdx = answerTokens.findIndex((t) => t.zh === neededWord.zh);
+      if (foundInAnswerIdx !== -1) {
+        const [moved] = answerTokens.splice(foundInAnswerIdx, 1);
+        answerTokens.splice(targetIdx, 0, moved);
+      } else {
+        const foundInBankIdx = bankTokens.findIndex((t) => t.zh === neededWord.zh);
+        if (foundInBankIdx !== -1) {
+          const [moved] = bankTokens.splice(foundInBankIdx, 1);
+          answerTokens.splice(targetIdx, 0, moved);
+        }
+      }
+
+      speakChinese(neededWord.zh);
+      document.getElementById("answer-zone").classList.remove("correct", "wrong");
+      document.getElementById("feedback").className = "feedback";
+      renderTokens();
+    }
+
+    function resetCurrent() {
+      const item = deck[currentIndex];
+      const original = item.words.map((w, idx) => ({ ...w, uid: idx }));
+      bankTokens = shuffle(original);
+      answerTokens = [];
+      document.getElementById("answer-zone").classList.remove("correct", "wrong");
+      document.getElementById("feedback").className = "feedback";
+      renderTokens();
+    }
+
+    function nextSentence() {
+      currentIndex++;
+      round++;
+      loadSentence();
+    }
+
+    function togglePinyin() {
+      showPinyin = !showPinyin;
+      const btn = document.getElementById("toggle-pinyin");
+      const card = document.getElementById("game-card");
+      if (showPinyin) {
+        btn.textContent = "Pīnyīn: AN";
+        btn.classList.add("active");
+        card.classList.remove("hide-pinyin");
+      } else {
+        btn.textContent = "Pīnyīn: AUS";
+        btn.classList.remove("active");
+        card.classList.add("hide-pinyin");
+      }
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      const btn = document.getElementById("toggle-audio");
+      btn.textContent = audioEnabled ? "Ton: AN" : "Ton: AUS";
+      btn.classList.toggle("active", audioEnabled);
+    }
+
+    // Start
+    initDeck();
+    loadSentence();
+  </script>
+</body>
+</html>
