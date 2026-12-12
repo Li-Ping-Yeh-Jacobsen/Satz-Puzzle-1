@@ -42,7 +42,9 @@
     }
 
     .py {
-      font-family: "Comic Sans MS", "Chalkboard SE", cursive, sans-serif;
+      font-family: "Comic Sans MS", "Chalkboard SE", "Arial Rounded MT Bold", "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: 0.02em;
+      line-height: 1.45;
     }
 
     .de {
@@ -237,10 +239,10 @@
     }
 
     .tile .py {
-      font-size: 0.92rem;
+      font-size: 0.96rem;
       color: #1d4ed8;
       margin-top: 2px;
-      line-height: 1.1;
+      line-height: 1.25;
     }
 
     .tile.in-answer {
@@ -343,8 +345,9 @@
     }
 
     .feedback .py-res {
-      font-size: 1.05rem;
+      font-size: 1.12rem;
       color: #1e40af;
+      margin-top: 2px;
     }
 
     .speak-btn {
@@ -366,6 +369,7 @@
       header h1 { font-size: 1.5rem; }
       .prompt-de { font-size: 1.15rem; }
       .tile .zh { font-size: 1.35rem; }
+      .tile .py { font-size: 1rem; }
       .tile { padding: 7px 10px; min-width: 54px; }
     }
   </style>
@@ -421,7 +425,7 @@
     // 詞庫擴充：加入包含「吗」、「呢」以及年紀等問句
     const sentences = [
       {
-        de: "Liebst du Mama?",
+        de: "Liebst du Mama? / Liebst du Mama und Papa?",
         words: [
           { zh: "你", py: "nǐ" },
           { zh: "爱", py: "ài" },
@@ -478,6 +482,13 @@
         ]
       },
       {
+        de: "Und du? / Und er?",
+        words: [
+          { zh: "你", py: "nǐ" },
+          { zh: "呢", py: "ne" }
+        ]
+      },
+      {
         de: "Ist das dein Freund / deine Freundin?",
         words: [
           { zh: "这", py: "zhè" },
@@ -489,11 +500,11 @@
         ]
       },
       {
-        de: "Ich liebe Papa.",
+        de: "Ich liebe Mama und Papa.",
         words: [
           { zh: "我", py: "wǒ" },
           { zh: "爱", py: "ài" },
-          { zh: "爸爸", py: "bàba" }
+          { zh: "妈妈", py: "māma" }
         ]
       },
       {
@@ -866,3 +877,5 @@
   </script>
 </body>
 </html>
+
+這份 `satz_puzzle_mit_fragen.html` 也已經調整完成。還有其他需要一起改的檔案嗎？
